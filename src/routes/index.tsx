@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import * as XLSX from 'xlsx'
 import { getOperationsBrief } from '../server/operations'
 
 type RouteOption = { name: string; mode: string; cost: number; hours: number; reliability: number }
@@ -78,14 +79,55 @@ function OperationsHome() {
   const [brief, setBrief] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [uploadedFileName, setUploadedFileName] = useState('')
+  const [uploadedData, setUploadedData] = useState<Record<string, unknown>[]>([])
+  const [ingestSummary, setIngestSummary] = useState('')
   const eta = useMemo(() => new Date(Date.UTC(2026, 7, 23 + Math.max(0, 4 - events))).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }), [events])
   const congestion = Math.round(dwell * 1.15)
   const activeRoute = railClosed ? routes[0] : routes[selected]
+
+  const ingestFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    const accepted = /\.(csv|xlsx|xls)$/i.test(file.name)
+    if (!accepted) {
+      setError('Please upload a CSV or Excel file (.csv, .xlsx, .xls).')
+      return
+    }
+
+    try {
+      const buffer = await file.arrayBuffer()
+      const workbook = XLSX.read(buffer, { type: 'array' })
+      const rows: Record<string, unknown>[] = []
+
+      workbook.SheetNames.forEach((sheetName) => {
+        const worksheet = workbook.Sheets[sheetName]
+        const values = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet, { defval: '', raw: false })
+        if (Array.isArray(values)) rows.push(...values)
+      })
+
+      if (!rows.length) {
+        throw new Error('The uploaded file does not contain any readable rows.')
+      }
+
+      const preview = rows.slice(0, 5).map((row) => JSON.stringify(row)).join(' | ')
+      setUploadedFileName(file.name)
+      setUploadedData(rows)
+      setIngestSummary(`Imported ${rows.length} rows from ${file.name}. Preview: ${preview}`)
+      setError('')
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Unable to read the uploaded file.')
+    }
+  }
+
   const ask = async () => {
     setLoading(true); setError(''); setBrief('')
-    const context = tab === 'E12'
+    const baseContext = tab === 'E12'
       ? `Shipment SHP-IN-2026-00841, ocean import from Singapore to Nhava Sheva. Last confirmed event: transshipment arrival. Independent arrival estimate: ${eta}. Observed events: ${events}. Predicted terminal dwell: ${congestion} hours. Carrier comparison is under review.`
       : `Route planning from Pune Plant to Mundra. Selected route: ${activeRoute.name}, ${activeRoute.mode}, INR ${activeRoute.cost}, ${activeRoute.hours} hours, reliability ${activeRoute.reliability}%. Rail closure recorded: ${railClosed ? 'yes' : 'no'}. Drayage vehicle capacity: 10. Two appointment slots currently free. Human approval is required before rerouting.`
+    const importedContext = uploadedData.length ? `Uploaded import file: ${uploadedFileName}. Ingested dataset rows: ${uploadedData.length}. Data preview: ${JSON.stringify(uploadedData.slice(0, 10)).slice(0, 4000)}` : ''
+    const context = [baseContext, importedContext].filter(Boolean).join('\n\n')
     try { const result = await getOperationsBrief({ data: { module: tab, context, question } }); setBrief(result.answer) }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Operations Copilot is unavailable.') }
     finally { setLoading(false) }
@@ -102,6 +144,6 @@ function OperationsHome() {
       <article className="card"><label>Network alert</label><h2>{railClosed ? 'Rail closure recorded' : 'Network clear'}</h2><p>{railClosed ? 'The rail option is excluded. The balanced route remains available for review.' : 'No active disruption is limiting the selected network.'}</p><button onClick={() => setRailClosed(!railClosed)}>{railClosed ? 'Clear closure' : 'Record rail closure'}</button></article>
       <article className="card"><label>Drayage readiness</label><h2>2 slots free</h2><p>TRK1 · Capacity 10 · Dronagiri ICD appointment window 09:00–12:00</p><button onClick={() => alert('Appointment held for the selected operational plan.')}>Hold appointment</button></article>
     </section>}
-    <section className="copilot"><div><p className="eyebrow">Operations Copilot · {tab}</p><h2>Ask anything about this {tab === 'E12' ? 'shipment' : 'plan'}.</h2><p>The answer uses the state on this screen and recommends actions; it never books or reroutes autonomously.</p></div><textarea value={question} onChange={(e) => setQuestion(e.target.value)} /><div className="prompts"><button onClick={() => setQuestion('What should the operations team do next?')}>What should I do next?</button><button onClick={() => setQuestion('What is the highest operational risk?')}>What is the biggest risk?</button><button onClick={ask} disabled={loading}>{loading ? 'Preparing brief…' : 'Get operations brief'}</button></div>{brief && <div className="markdown" dangerouslySetInnerHTML={{ __html: renderMarkdownBrief(brief) }} />}{error && <p className="error">{error}</p>}</section>
+    <section className="copilot"><div><p className="eyebrow">Operations Copilot · {tab}</p><h2>Ask anything about this {tab === 'E12' ? 'shipment' : 'plan'}.</h2><p>The answer uses the state on this screen and recommends actions; it never books or reroutes autonomously.</p></div><div className="upload-box"><label className="file-label"><span>{uploadedFileName ? `Imported: ${uploadedFileName}` : 'Import CSV or Excel'}</span><input type="file" accept=".csv,.xlsx,.xls" onChange={ingestFile} /></label>{ingestSummary && <p className="ingest-summary">{ingestSummary}</p>}</div><textarea value={question} onChange={(e) => setQuestion(e.target.value)} /><div className="prompts"><button onClick={() => setQuestion('What should the operations team do next?')}>What should I do next?</button><button onClick={() => setQuestion('What is the highest operational risk?')}>What is the biggest risk?</button><button onClick={ask} disabled={loading}>{loading ? 'Preparing brief…' : 'Get operations brief'}</button></div>{brief && <div className="markdown" dangerouslySetInnerHTML={{ __html: renderMarkdownBrief(brief) }} />}{error && <p className="error">{error}</p>}</section>
   </main>
 }
