@@ -1,0 +1,9 @@
+Route ID,Origin,Destination,Mode,Cost INR,Duration Hours,Reliability %,Vehicle Capacity,Available Slots,Dwell Estimate,Network Status,Recommended
+ROUTE-001,Pune Plant,Mundra Port,Road + Ocean,43000,52,92,10,2,18,Clear,Yes
+ROUTE-002,Pune Plant,Mundra Port,Rail + Ocean,35000,70,80,15,0,24,Disruption,No
+ROUTE-003,Pune Plant,Nhava Sheva,Road + Ocean,41500,48,94,10,3,16,Clear,No
+ROUTE-004,Pune Plant,Nhava Sheva,Rail + Ocean,33500,68,78,15,1,22,Disruption,No
+ROUTE-005,Delhi Hub,Chennai Port,Road + Air + Ocean,52000,36,96,8,4,12,Clear,Yes
+ROUTE-006,Delhi Hub,Chennai Port,Full Ocean,38000,72,82,20,2,28,Clear,No
+ROUTE-007,Bangalore Plant,Cochin Port,Road + Ocean,29000,40,90,12,5,14,Clear,Yes
+ROUTE-008,Bangalore Plant,Cochin Port,Rail + Ocean,24000,62,75,18,0,26,Disruption,No

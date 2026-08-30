@@ -1,0 +1,9 @@
+Shipment ID,Origin Port,Destination Port,Vessel,ETA,Status,Dwell Hours,Events,Delay Risk,Notes
+SHP-IN-2026-00841,SGSIN,INNSA,MSC Gulsun,2026-08-23,In Transit,82,4,Medium,Transshipment completed
+SHP-IN-2026-00842,HKHKG,INMAA,Maersk Seatrade,2026-08-26,In Transit,114,3,High,Port congestion forecast
+SHP-IN-2026-00843,AUSSY,INMAA1,CMA CGM Antoine,2026-08-25,In Transit,96,2,Low,On schedule
+SHP-IN-2026-00844,CHSHA,JNINSA,ONE Innovation,2026-08-28,In Port,45,5,Very High,Awaiting release
+SHP-IN-2026-00845,ROTRDM,INMAA2,Evergreen Ever Given,2026-08-24,In Transit,68,1,Low,Direct route
+SHP-IN-2026-00846,JPTYO,INMAA3,Hapag Lloyd Express,2026-08-29,In Port,120,6,Critical,Congestion alert
+SHP-IN-2026-00847,USNYC,INMAA4,Mediterranean Shipping,2026-08-22,Delivered,0,0,None,Completed
+SHP-IN-2026-00848,BRSSA,INMAA5,Pacific Bridge Line,2026-08-27,In Transit,78,2,Medium,Transit delay
