@@ -28,7 +28,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
+        model: process.env.GROQ_MODEL || 'meta-llama/llama-prompt-guard-2-22m',
         temperature: 0.2,
         max_tokens: 550,
         messages: [
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
 
     res.status(200).json({
       answer,
-      model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
+      model: process.env.GROQ_MODEL || 'meta-llama/llama-prompt-guard-2-22m',
       tokens: result?.usage?.total_tokens ?? null,
     });
   } catch (_error) {

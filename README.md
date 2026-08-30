@@ -26,7 +26,7 @@ API route for the Groq-powered operations brief.
 
 The browser calls `/api/operations`, while the API key remains server-side.
 Set `GROQ_API_KEY` in Vercel project environment variables, and optionally set
-`GROQ_MODEL=llama-3.1-8b-instant`.
+`GROQ_MODEL=meta-llama/llama-prompt-guard-2-22m`.
 
 The larger Python backend under `python_backend/` is intentionally excluded from
 this Vercel deployment and remains a separate local/back-end service.

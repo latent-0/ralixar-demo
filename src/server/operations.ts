@@ -14,7 +14,7 @@ export const getOperationsBrief = createServerFn({ method: 'POST' })
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant', temperature: 0.2, max_tokens: 550,
+        model: process.env.GROQ_MODEL || 'meta-llama/llama-prompt-guard-2-22m', temperature: 0.2, max_tokens: 550,
         messages: [
           { role: 'system', content: 'You are Ralixar Operations Copilot for E10 route planning and E12 predictive tracking. Use only supplied facts. Give a concise decision-ready assessment with priority, situation, recommended actions (max 4), risks, and one data gap. Never claim real-time access, execute actions, call this a simulation, or invent events.' },
           { role: 'user', content: `Module: ${data.module}\nOperational context:\n${data.context}\n\nQuestion: ${data.question}` },
@@ -25,5 +25,5 @@ export const getOperationsBrief = createServerFn({ method: 'POST' })
     const result = await response.json() as { choices?: Array<{ message?: { content?: string } }>; usage?: { total_tokens?: number } }
     const answer = result.choices?.[0]?.message?.content?.trim()
     if (!answer) throw new Error('AI provider returned an empty response.')
-    return { answer, model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant', tokens: result.usage?.total_tokens ?? null }
+    return { answer, model: process.env.GROQ_MODEL || 'meta-llama/llama-prompt-guard-2-22m', tokens: result.usage?.total_tokens ?? null }
   })
