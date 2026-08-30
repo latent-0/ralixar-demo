@@ -157,6 +157,7 @@ function App() {
   const [aiAlert, setAiAlert] = React.useState(null)
   const [aiMetrics, setAiMetrics] = React.useState(null)
   const [showAiMode, setShowAiMode] = React.useState(false)
+  const fileInputRef = React.useRef(null)
 
   const eta = React.useMemo(
     () =>
@@ -415,10 +416,15 @@ Respond with ONLY valid JSON (no markdown, no extra text):
       )}
 
       <section className="upload-box">
-        <div className="file-label">
-          <span>📤 Upload CSV or Excel file (.csv, .xlsx, .xls)</span>
-          <input type="file" accept=".csv,.xlsx,.xls" onChange={ingestFile} />
+        <div className="file-label" onClick={() => fileInputRef.current?.click()}>
+          <span>📤 Upload {tab === 'E12' ? 'shipment tracking' : 'route planning'} data (.csv, .xlsx, .xls)</span>
+          <input ref={fileInputRef} type="file" accept=".csv,.xlsx,.xls" onChange={ingestFile} />
         </div>
+        <p style={{ color: '#667085', fontSize: '12px', margin: '8px 0 0' }}>
+          {tab === 'E12' 
+            ? 'Expected: Shipment ID, Origin, Destination, ETA, Status, Dwell Hours, Events'
+            : 'Expected: Route ID, Origin, Destination, Mode, Cost, Duration, Reliability, Capacity'}
+        </p>
         {ingestSummary && <p className="ingest-summary">{ingestSummary}</p>}
         {error && <p className="error">{error}</p>}
       </section>
