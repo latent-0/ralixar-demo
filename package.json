@@ -1,0 +1,7 @@
+{
+  "name": "ralixar-operations-showcase",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
