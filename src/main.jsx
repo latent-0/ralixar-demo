@@ -3,11 +3,6 @@ import ReactDOM from 'react-dom/client'
 import * as XLSX from 'xlsx'
 import './styles.css'
 
-const routes = [
-  { name: 'Balanced', mode: 'Road + Ocean', cost: 43000, hours: 52, reliability: 92 },
-  { name: 'Lowest cost', mode: 'Rail + Ocean', cost: 35000, hours: 70, reliability: 80 },
-]
-
 function renderMarkdownBrief(markdown) {
   const escapeHtml = (value) => value
     .replace(/&/g, '&amp;')
@@ -158,6 +153,10 @@ function App() {
   const [uploadedFileName, setUploadedFileName] = React.useState('')
   const [uploadedData, setUploadedData] = React.useState([])
   const [ingestSummary, setIngestSummary] = React.useState('')
+  const [aiRoutes, setAiRoutes] = React.useState([])
+  const [aiAlert, setAiAlert] = React.useState(null)
+  const [aiMetrics, setAiMetrics] = React.useState(null)
+  const [showAiMode, setShowAiMode] = React.useState(false)
 
   const eta = React.useMemo(
     () =>
@@ -169,8 +168,14 @@ function App() {
     [events],
   )
 
+  const staticRoutes = [
+    { name: 'Balanced', mode: 'Road + Ocean', cost: 43000, hours: 52, reliability: 92 },
+    { name: 'Lowest cost', mode: 'Rail + Ocean', cost: 35000, hours: 70, reliability: 80 },
+  ]
+
   const congestion = Math.round(dwell * 1.15)
-  const activeRoute = railClosed ? routes[0] : routes[selected]
+  const activeRoute = (showAiMode && aiRoutes.length > 0 ? aiRoutes[selected] : staticRoutes[railClosed ? 0 : selected]) || staticRoutes[0]
+  const displayRoutes = showAiMode && aiRoutes.length > 0 ? aiRoutes : staticRoutes
   const summaryStats = [
     { label: 'Rows ingested', value: uploadedData.length ? String(uploadedData.length) : '0' },
     { label: 'Dwell risk', value: `${congestion}h` },
@@ -247,6 +252,71 @@ function App() {
     }
   }
 
+  const generateRecommendations = async () => {
+    setLoading(true)
+    setError('')
+    setBrief('')
+    setShowAiMode(true)
+
+    const importedContext = uploadedData.length
+      ? `Uploaded shipment data: ${uploadedFileName} with ${uploadedData.length} rows. Sample: ${JSON.stringify(uploadedData.slice(0, 5)).slice(0, 2000)}`
+      : 'No shipment data uploaded yet.'
+
+    const recommendationPrompt = tab === 'E12'
+      ? `Based on this tracking data: Shipment SHP-IN-2026-00841, dwell forecast ${congestion}h, observed events ${events}. Uploaded data: ${importedContext}. 
+
+Respond with ONLY valid JSON (no markdown, no extra text):
+{
+  "routes": [
+    {"name": "string", "mode": "string", "cost": number, "hours": number, "reliability": number}
+  ],
+  "alert": {"title": "string", "message": "string", "action": "string"},
+  "metrics": {"metric1": "value1", "metric2": "value2"}
+}`
+      : `For route planning from Pune to Mundra with current dwell ${dwell}h. Rail status: ${railClosed}. Uploaded data: ${importedContext}.
+
+Respond with ONLY valid JSON (no markdown, no extra text):
+{
+  "routes": [
+    {"name": "string", "mode": "string", "cost": number, "hours": number, "reliability": number}
+  ],
+  "alert": {"title": "string", "message": "string", "action": "string"},
+  "metrics": {"capacity": "number", "slots": "number", "window": "string"}
+}`
+
+    try {
+      const response = await fetch('/api/operations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          module: tab,
+          context: importedContext,
+          question: recommendationPrompt,
+        }),
+      })
+
+      const data = await response.json()
+      if (!response.ok) throw new Error(data?.error || 'AI Recommendations unavailable.')
+
+      // Parse JSON from AI response
+      const jsonMatch = data.answer.match(/\{[\s\S]*\}/)
+      if (jsonMatch) {
+        const recommendations = JSON.parse(jsonMatch[0])
+        if (recommendations.routes) setAiRoutes(recommendations.routes)
+        if (recommendations.alert) setAiAlert(recommendations.alert)
+        if (recommendations.metrics) setAiMetrics(recommendations.metrics)
+        setBrief('✓ AI recommendations generated from your data')
+      } else {
+        throw new Error('Could not parse AI recommendations')
+      }
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Failed to generate recommendations.')
+      setShowAiMode(false)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <main>
       <header>
@@ -293,28 +363,53 @@ function App() {
       ) : (
         <section className="grid">
           <article className="card wide">
-            <label>Available route choices</label>
-            {routes.filter((_, index) => !railClosed || index === 0).map((route, index) => (
+            <label>Available route choices {showAiMode ? '(AI-generated)' : '(baseline)'}</label>
+            {displayRoutes.filter((_, index) => !railClosed || index === 0).map((route, index) => (
               <button key={route.name} className={`route ${route === activeRoute ? 'selected' : ''}`} onClick={() => setSelected(index)}>
                 <b>{route.name}</b>
                 <span>{route.mode}</span>
                 <span>INR {route.cost.toLocaleString('en-IN')} · {route.hours}h · {route.reliability}% reliable</span>
               </button>
             ))}
+            {!showAiMode && uploadedData.length > 0 && (
+              <button style={{ marginTop: '12px', width: '100%', background: '#1f7a8c', color: 'white' }} onClick={generateRecommendations} disabled={loading}>
+                {loading ? 'Generating...' : '🤖 Generate AI recommendations from uploaded data'}
+              </button>
+            )}
           </article>
 
           <article className="card">
             <label>Network alert</label>
-            <h2>{railClosed ? 'Rail closure recorded' : 'Network clear'}</h2>
-            <p>{railClosed ? 'The rail option is excluded. The balanced route remains available for review.' : 'No active disruption is limiting the selected network.'}</p>
-            <button onClick={() => setRailClosed(!railClosed)}>{railClosed ? 'Clear closure' : 'Record rail closure'}</button>
+            {showAiMode && aiAlert ? (
+              <>
+                <h2>{aiAlert.title}</h2>
+                <p>{aiAlert.message}</p>
+                <button onClick={() => alert(`Action: ${aiAlert.action}`)}>{aiAlert.action}</button>
+              </>
+            ) : (
+              <>
+                <h2>{railClosed ? 'Rail closure recorded' : 'Network clear'}</h2>
+                <p>{railClosed ? 'The rail option is excluded. The balanced route remains available for review.' : 'No active disruption is limiting the selected network.'}</p>
+                <button onClick={() => setRailClosed(!railClosed)}>{railClosed ? 'Clear closure' : 'Record rail closure'}</button>
+              </>
+            )}
           </article>
 
           <article className="card">
             <label>Drayage readiness</label>
-            <h2>2 slots free</h2>
-            <p>TRK1 · Capacity 10 · Dronagiri ICD appointment window 09:00–12:00</p>
-            <button onClick={() => alert('Appointment held for the selected operational plan.')}>Hold appointment</button>
+            {showAiMode && aiMetrics ? (
+              <>
+                <h2>{aiMetrics.slots} slots free</h2>
+                <p>Capacity {aiMetrics.capacity} · {aiMetrics.window}</p>
+                <button onClick={() => alert('Appointment held for the selected operational plan.')}>Hold appointment</button>
+              </>
+            ) : (
+              <>
+                <h2>2 slots free</h2>
+                <p>TRK1 · Capacity 10 · Dronagiri ICD appointment window 09:00–12:00</p>
+                <button onClick={() => alert('Appointment held for the selected operational plan.')}>Hold appointment</button>
+              </>
+            )}
           </article>
         </section>
       )}
