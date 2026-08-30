@@ -30,6 +30,10 @@ The browser never receives this key. For local work, add the same variable to
 your ignored `.env` file. Rotate any API key that has been pasted into a chat
 or committed to a file.
 
+The repository also contains a larger local FastAPI backend. It is deliberately
+excluded from this Vercel showcase deployment via `.vercelignore`; otherwise
+Vercel auto-detects `app/main.py` and attempts to load the OCR stack.
+
 ---
 
 ## Installation

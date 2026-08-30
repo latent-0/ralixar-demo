@@ -1,0 +1,11 @@
+# The Vercel deployment is the lightweight showcase product: static UI + Groq API.
+# The full FastAPI/OCR backend is a separate local/backend deployment and must not
+# be auto-detected as a Vercel serverless function.
+app/
+alembic.ini
+requirements.txt
+requirements.lock.txt
+seed_routing_dummy.py
+seed_super_admin.py
+demo/demo_server.py
+env.example
