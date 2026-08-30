@@ -15,6 +15,15 @@ env/
 .env
 .env.*
 
+/* Node / Vite / TanStack */
+
+node_modules/
+.vite/
+.output/
+.tanstack/
+.vercel/
+dist/
+
 /* IDE */
 
 .vscode/
@@ -39,7 +48,6 @@ logs/
 /* Build & Distribution */
 
 build/
-dist/
 *.egg-info/
 
 /* Database (Development Only) */

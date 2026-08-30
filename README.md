@@ -21,28 +21,27 @@ Python 3.12
 
 ## Vercel deployment
 
-The interactive product is served at `/`, with the AI endpoint at
-`/api/operations`. The Vercel endpoint is a dependency-free Node function; the
-local Python development server continues to expose the same endpoint. In
-Vercel project environment variables, add
-`GROQ_API_KEY` and optionally set `GROQ_MODEL=llama-3.1-8b-instant`.
-The browser never receives this key. For local work, add the same variable to
-your ignored `.env` file. Rotate any API key that has been pasted into a chat
-or committed to a file.
+This project is intentionally configured as a Vercel-only TanStack application.
+The interactive product is served at `/`, with the AI endpoint exposed through
+the TanStack server function at `/api/operations`.
 
-The repository also contains a larger local FastAPI backend. It is deliberately
-excluded from this Vercel showcase deployment via `.vercelignore`; otherwise
-Vercel auto-detects `app/main.py` and attempts to load the OCR stack.
+In the Vercel project environment variables, add `GROQ_API_KEY` and optionally
+set `GROQ_MODEL=llama-3.1-8b-instant`. The browser never receives this key.
+For local work, add the same variable to your ignored `.env` file.
 
-## Run the showcase locally
+The repository contains a larger local Python backend under `python_backend/`,
+but it is intentionally excluded from the Vercel showcase deployment via
+`.vercelignore` so the app stays fully self-contained on Vercel.
+
+## Run the app locally
 
 ```bash
-node server.js
+npm install
+npm run build
+npm run start
 ```
 
-Open `http://localhost:3000`. This Node server serves the product and the Groq
-endpoint. The former Python backend now lives under `python_backend/` and is
-not part of the showcase deployment.
+Open `http://localhost:3000`.
 
 ---
 
