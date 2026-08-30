@@ -21,24 +21,21 @@ Python 3.12
 
 ## Vercel deployment
 
-This project is intentionally configured as a Vercel-only TanStack application.
-The interactive product is served at `/`, with the AI endpoint exposed through
-the TanStack server function at `/api/operations`.
+This project is configured as a clean Vite + React app with a Vercel serverless
+API route for the Groq-powered operations brief.
 
-In the Vercel project environment variables, add `GROQ_API_KEY` and optionally
-set `GROQ_MODEL=llama-3.1-8b-instant`. The browser never receives this key.
-For local work, add the same variable to your ignored `.env` file.
+The browser calls `/api/operations`, while the API key remains server-side.
+Set `GROQ_API_KEY` in Vercel project environment variables, and optionally set
+`GROQ_MODEL=llama-3.1-8b-instant`.
 
-The repository contains a larger local Python backend under `python_backend/`,
-but it is intentionally excluded from the Vercel showcase deployment via
-`.vercelignore` so the app stays fully self-contained on Vercel.
+The larger Python backend under `python_backend/` is intentionally excluded from
+this Vercel deployment and remains a separate local/back-end service.
 
 ## Run the app locally
 
 ```bash
 npm install
-npm run build
-npm run start
+npm run dev
 ```
 
 Open `http://localhost:3000`.
