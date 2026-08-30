@@ -25,7 +25,7 @@ HTML = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ralixar_demo.ht
 load_dotenv(os.path.join(ROOT, ".env"))
 
 # Import the real routing solver without triggering app/__init__ or the API chain.
-for _name, _sub in [("app", "app"), ("app.routing", "app/routing"), ("app.routing.solver", "app/routing/solver")]:
+for _name, _sub in [("app", "python_backend/app"), ("app.routing", "python_backend/app/routing"), ("app.routing.solver", "python_backend/app/routing/solver")]:
     _m = types.ModuleType(_name); _m.__path__ = [os.path.join(ROOT, _sub)]; sys.modules[_name] = _m
 from app.routing.solver.base import NetworkLeg, RouteGraph, VrpStop, VrpVehicle
 from app.routing.solver.graph import GraphRouteSolver

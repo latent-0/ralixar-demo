@@ -34,6 +34,16 @@ The repository also contains a larger local FastAPI backend. It is deliberately
 excluded from this Vercel showcase deployment via `.vercelignore`; otherwise
 Vercel auto-detects `app/main.py` and attempts to load the OCR stack.
 
+## Run the showcase locally
+
+```bash
+node server.js
+```
+
+Open `http://localhost:3000`. This Node server serves the product and the Groq
+endpoint. The former Python backend now lives under `python_backend/` and is
+not part of the showcase deployment.
+
 ---
 
 ## Installation

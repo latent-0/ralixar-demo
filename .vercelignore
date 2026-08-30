@@ -1,7 +1,7 @@
 # The Vercel deployment is the lightweight showcase product: static UI + Groq API.
 # The full FastAPI/OCR backend is a separate local/backend deployment and must not
 # be auto-detected as a Vercel serverless function.
-app/
+python_backend/
 alembic.ini
 requirements.local.txt
 requirements.local.lock.txt
