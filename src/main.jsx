@@ -414,6 +414,15 @@ Respond with ONLY valid JSON (no markdown, no extra text):
         </section>
       )}
 
+      <section className="upload-box">
+        <div className="file-label">
+          <span>📤 Upload CSV or Excel file (.csv, .xlsx, .xls)</span>
+          <input type="file" accept=".csv,.xlsx,.xls" onChange={ingestFile} />
+        </div>
+        {ingestSummary && <p className="ingest-summary">{ingestSummary}</p>}
+        {error && <p className="error">{error}</p>}
+      </section>
+
       <section className="analytics-grid">
         <article className="card chart-card">
           <label>Operational mix</label>
