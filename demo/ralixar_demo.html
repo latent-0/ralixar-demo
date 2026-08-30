@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ralixar EXIM Operations</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#f6f6f6; --surface-3:#efefef;
+    --ink:#111111; --ink-2:#6b6b6b; --ink-3:#9a9a9a;
+    --line:#e6e6e6; --line-2:#d9d9d9;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 10px 34px rgba(0,0,0,.05);
+    --radius:16px; --radius-sm:11px;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    letter-spacing:-.011em;line-height:1.47}
+  ::selection{background:#111;color:#fff}
+
+  .nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;padding:0 28px;height:54px;
+    background:rgba(255,255,255,.8);backdrop-filter:saturate(180%) blur(18px);
+    -webkit-backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:600;font-size:19px;letter-spacing:-.02em}
+  .brand small{display:block;font-weight:400;font-size:11px;color:var(--ink-3);letter-spacing:.02em;margin-top:-3px}
+  .seg{margin-left:auto;display:inline-flex;background:var(--surface-3);border-radius:10px;padding:3px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:13px;
+    font-weight:500;padding:6px 15px;border-radius:8px;cursor:pointer;transition:.2s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+
+  main{max-width:1120px;margin:0 auto;padding:44px 28px 90px}
+  .hero{margin:6px 0 30px}
+  .kicker{color:var(--ink-3);font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  h1{font-size:38px;line-height:1.08;font-weight:600;letter-spacing:-.03em;margin:.3em 0 .2em}
+  .sub{color:var(--ink-2);font-size:18px;max-width:660px}
+
+  .grid{display:grid;gap:18px}
+  .cols-2{grid-template-columns:1.12fr .88fr}
+  @media (max-width:900px){.cols-2{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 2px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  .big{font-size:15px;font-weight:600;letter-spacing:-.02em}
+  .muted{color:var(--ink-2)} .tiny{font-size:12px;color:var(--ink-3)}
+  .num{font-variant-numeric:tabular-nums}
+
+  .btn{appearance:none;border:1px solid #111;border-radius:980px;background:#111;color:#fff;font:inherit;font-size:14px;
+    font-weight:500;padding:8px 17px;cursor:pointer;transition:.18s;letter-spacing:-.01em}
+  .btn:hover{background:#000}
+  .btn.ghost{background:#fff;color:#111;border-color:var(--line-2)}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .btn.tiny{padding:6px 13px;font-size:13px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .space{justify-content:space-between}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:980px;
+    background:var(--surface-3);color:var(--ink-2)}
+  .pill.solid{background:#111;color:#fff}
+  .pill.line{background:#fff;border:1px solid var(--line-2);color:var(--ink)}
+
+  .tl{list-style:none;margin:0;padding:0}
+  .tl li{position:relative;padding:0 0 18px 28px}
+  .tl li:before{content:"";position:absolute;left:5px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+  .tl li:last-child:before{display:none}
+  .dot{position:absolute;left:0;top:3px;width:12px;height:12px;border-radius:50%;background:#111;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-2)}
+  .dot.inf{background:#fff;border:2px dashed var(--ink-3);box-shadow:none}
+  .tl .m{font-weight:600;font-size:14px}
+  .tl .when{font-size:12px;color:var(--ink-3)}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:600}
+  tr.hi td{background:var(--surface-2)}
+
+  .opt{border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;cursor:pointer;transition:.16s;background:#fff}
+  .opt:hover{border-color:var(--line-2)}
+  .opt.sel{border-color:#111;box-shadow:0 0 0 2px #111 inset}
+  .opt .t{font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .opt .n{display:flex;gap:16px;margin-top:7px;font-size:12.5px;color:var(--ink-2)}
+  .opt .n b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+  svg .lbl{font:500 10.5px var(--sans);fill:var(--ink-2)}
+  svg .node{fill:#fff;stroke:var(--ink-2);stroke-width:1.5}
+  svg .leg{stroke:var(--line-2);stroke-width:2;fill:none}
+  svg .leg.on{stroke:#111;stroke-width:3.5}
+  svg .leg.cut{stroke:var(--ink-3);stroke-dasharray:4 4;opacity:.6}
+
+  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:8px 0 4px}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+  select,input[type=range]{width:100%}
+  select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;text-transform:none;letter-spacing:0;font-weight:400}
+  input[type=range]{accent-color:#111;margin:6px 0}
+  .rv{font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:600;font-variant-numeric:tabular-nums}
+  label.chk{display:inline-flex;gap:7px;align-items:center;font-size:13px;color:var(--ink);background:var(--surface-2);
+    padding:7px 11px;border-radius:9px;cursor:pointer;user-select:none}
+  label.chk input{accent-color:#111}
+
+  .readout{background:var(--surface-2);border-radius:var(--radius-sm);padding:14px 16px;margin-top:12px}
+  .readout .v{font-size:28px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .bar{height:7px;border-radius:4px;background:var(--surface-3);position:relative;overflow:hidden;margin:6px 0}
+  .bar > span{position:absolute;top:0;bottom:0;background:#111;border-radius:4px}
+  .bar.band > span{background:var(--ink-3)}
+
+  .view{display:none;animation:f .35s ease}.view.on{display:block}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .section-t{font-size:13px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);margin:30px 0 12px}
+  .foot{color:var(--ink-3);font-size:12px;text-align:center;margin-top:56px}
+  .banner{border-radius:var(--radius-sm);padding:12px 15px;font-size:13.5px;background:var(--surface-2);border:1px solid var(--line)}
+  textarea{width:100%;min-height:76px;resize:vertical;font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:10px;text-transform:none;letter-spacing:0;font-weight:400}
+  .quick{appearance:none;border:1px solid var(--line-2);background:#fff;border-radius:980px;padding:6px 10px;color:var(--ink-2);font:inherit;font-size:12px;cursor:pointer}
+  .quick:hover{background:var(--surface-2);color:var(--ink)}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">Ralixar<small>EXIM PLATFORM</small></div>
+  <div class="seg">
+    <button id="tab-track" class="on" onclick="show('track')">Tracking and Visibility</button>
+    <button id="tab-route" onclick="show('route')">Routing and Planning</button>
+  </div>
+</nav>
+
+<main>
+<!-- ===================== TRACKING (E12) ===================== -->
+<section id="view-track" class="view on">
+  <div class="hero">
+    <div class="kicker">Epic 12, Module M12</div>
+    <h1>One coherent timeline<br>from six messy feeds.</h1>
+    <p class="sub">Carrier, EDI, DCSA, AIS, terminal and ULIP or FASTag feeds normalised into a single event
+      model, with independent ETA, congestion forecast and timeline completeness controls.</p>
+  </div>
+  <div class="banner" style="margin:-12px 0 22px"><b>Start here:</b> review the latest shipment events, adjust a factor only if you have new information, then use Operations Copilot for a plain-language next-step brief.</div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="row space" style="margin-bottom:14px">
+        <div><h3>Shipment</h3><div class="big" style="margin:2px 0">SHP-IN-2026-00841, Ocean Import</div>
+          <div class="tiny">Singapore (SGSIN) to Nhava Sheva (INNSA)</div></div>
+        <label class="chk"><input type="checkbox" id="gapToggle" onchange="renderTimeline()"> Show gap filled</label>
+      </div>
+      <ul class="tl" id="timeline"></ul>
+      <div class="tiny" style="margin-top:4px">Dashed marker is inferred by the gap fill model, clearly labelled, never shown as observed fact.</div>
+    </div>
+
+    <div class="card">
+      <h3>Road leg, geofence and stop detection</h3>
+      <svg viewBox="0 0 360 120" width="100%" height="118" style="margin-top:8px">
+        <line x1="24" y1="80" x2="330" y2="80" class="leg"/>
+        <circle cx="300" cy="80" r="26" fill="none" stroke="var(--ink-2)" stroke-dasharray="3 3" opacity=".7"/>
+        <text x="300" y="46" text-anchor="middle" class="lbl">CFS geofence</text>
+        <circle cx="24" cy="80" r="5" class="node"/><text x="24" y="102" text-anchor="middle" class="lbl">Port</text>
+        <circle cx="300" cy="80" r="5" class="node"/><text x="300" y="102" text-anchor="middle" class="lbl">CFS</text>
+        <g id="truck" transform="translate(150,80)"><rect x="-9" y="-7" width="18" height="14" rx="3" fill="#111"/></g>
+      </svg>
+      <div class="row space"><span class="tiny" id="truckState">Moving, 38 km per hour</span>
+        <button class="btn ghost tiny" onclick="updateTruckState()">Refresh vehicle status</button></div>
+    </div>
+  </div>
+
+  <div class="section-t">Predictive intelligence</div>
+  <div class="grid cols-2">
+    <!-- ETA MODEL -->
+    <div class="card">
+      <div class="row space"><h3>Independent ETA model</h3><span class="pill solid">LightGBM quantile</span></div>
+      <div class="ctrl">
+        <label class="field">Transport mode
+          <select id="e_mode" onchange="runEta()"><option>OCEAN</option><option>AIR</option><option>RAIL</option><option>ROAD</option></select></label>
+        <label class="field">Last observed milestone
+          <select id="e_ms" onchange="runEta()">
+            <option value="GATE_IN_ORIGIN">Gated in at origin</option>
+            <option value="LOADED_ON_VESSEL">Loaded on vessel</option>
+            <option value="VESSEL_DEPARTED">Departed origin</option>
+            <option value="TRANSSHIPMENT_ARRIVED" selected>At transshipment hub</option>
+          </select></label>
+        <label class="field">Anchor date <span class="rv" id="e_dv"></span>
+          <input type="range" id="e_days" min="0" max="20" value="6" oninput="runEta()"></label>
+        <label class="field">Observed events <span class="rv" id="e_ev">4</span>
+          <input type="range" id="e_evc" min="1" max="6" value="4" oninput="runEta()"></label>
+      </div>
+      <div class="readout">
+        <div class="row space"><span class="tiny">PREDICTED ARRIVAL</span><span class="pill line" id="e_conf"></span></div>
+        <div class="v" id="e_eta"></div>
+        <div class="tiny" id="e_band" style="margin-top:2px"></div>
+        <div class="bar band" style="margin-top:10px"><span id="e_bandbar"></span></div>
+        <div class="row space tiny"><span>q10 to q90 confidence band</span><span id="e_quant" class="num"></span></div>
+        <div class="row space" style="margin-top:10px"><span class="tiny">Carrier stated: <b id="e_carr" class="num"></b></span><span id="e_flag"></span></div>
+      </div>
+    </div>
+
+    <!-- CONGESTION MODEL -->
+    <div class="card">
+      <div class="row space"><h3>Port congestion model</h3><span class="pill solid">LightGBM regression</span></div>
+      <div class="ctrl">
+        <label class="field">Terminal
+          <select id="c_term" onchange="runCong()"><option>JNPT Nhava Sheva</option><option>Mundra</option><option>Chennai</option></select></label>
+        <label class="field">Forecast weekday
+          <select id="c_wd" onchange="runCong()"><option value="0">Monday</option><option value="1">Tuesday</option><option value="2">Wednesday</option><option value="3" selected>Thursday</option><option value="4">Friday</option><option value="5">Saturday</option><option value="6">Sunday</option></select></label>
+        <label class="field">Recent median dwell <span class="rv" id="c_dv">60 h</span>
+          <input type="range" id="c_dwell" min="24" max="160" value="60" oninput="runCong()"></label>
+        <label class="field">Observed samples <span class="rv" id="c_sv">12</span>
+          <input type="range" id="c_samp" min="0" max="30" value="12" oninput="runCong()"></label>
+      </div>
+      <div class="readout">
+        <div class="row space"><span class="tiny">PREDICTED DWELL</span><span class="pill line" id="c_conf"></span></div>
+        <div class="v"><span id="c_dwellv"></span> <span class="tiny" style="font-size:14px">hours</span></div>
+        <div class="row" style="margin-top:8px"><span class="pill" id="c_level"></span></div>
+        <div class="tiny" id="c_basis" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:18px">
+    <div class="card">
+      <h3>Model registry and performance</h3>
+      <div class="tiny" style="margin:4px 0 10px">Primary is LightGBM (per the AI/ML register). Our first scikit-learn model is kept as a legacy fallback. Held out MAE on the training data:</div>
+      <table><thead><tr><th>Model</th><th class="num">LightGBM</th><th class="num">sklearn (legacy)</th></tr></thead>
+        <tbody>
+          <tr><td>ETA, mean abs error (h)</td><td class="num">33.0</td><td class="num">32.3</td></tr>
+          <tr><td>Congestion, mean abs error (h)</td><td class="num">10.8</td><td class="num">10.3</td></tr>
+        </tbody></table>
+      <div class="tiny" style="margin-top:8px">Three tier serving: LightGBM, then sklearn fallback, then a deterministic heuristic. Temporal Fusion Transformer is enabled when sufficient production history is available.</div>
+    </div>
+    <div class="card">
+      <div class="row space"><div><h3>Customer share link</h3><div class="big" style="margin:2px 0 0">Plain language status, expiring link</div></div>
+        <button class="btn" onclick="makeShare()">Generate</button></div>
+      <div id="shareOut" style="margin-top:12px;display:none">
+        <div class="banner" id="shareNarr"></div>
+        <div class="tiny" style="margin-top:8px">Link <span id="shareUrl" style="font-family:var(--mono)"></span>, expires in 7 days, revocable.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="row space"><div><h3>Operations copilot</h3><div class="big" style="margin-top:2px">Ask a question in your own words</div></div><span class="pill line" id="copilotStatus">Ready</span></div>
+    <div class="ctrl" style="margin-top:14px;grid-template-columns:1fr">
+      <label class="field">What do you need help deciding?
+        <textarea id="copilotQuestion" placeholder="Example: Should I alert the customer today, and what should I say?">What should the operations team do next?</textarea></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="quick" onclick="quickAsk('What should the operations team do next?')">What should I do next?</button>
+      <button class="quick" onclick="quickAsk('What is the highest operational risk?')">What is the biggest risk?</button>
+      <button class="quick" onclick="quickAsk('Draft an escalation brief for the shipment owner.')">Draft an escalation</button>
+      <button class="quick" onclick="quickAsk('What information is missing before I act?')">What is missing?</button>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" onclick="askCopilot()">Get my operations brief</button><span class="tiny">The brief uses the values on this screen. It recommends; it never makes bookings or changes a route.</span></div>
+    <div class="readout" id="copilotOut" style="display:none;white-space:pre-wrap;margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- ===================== ROUTING (E10) ===================== -->
+<section id="view-route" class="view">
+  <div class="hero">
+    <div class="kicker">Epic 10, Module M10</div>
+    <h1>Route choices<br>that come with receipts.</h1>
+    <p class="sub">Multi objective intermodal optimisation, drayage vehicle routing with time windows on OR-Tools,
+      and guarded re routing that never acts without your approval.</p>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="row space" style="margin-bottom:12px"><div><h3>Route optimisation</h3>
+        <div class="big" style="margin-top:2px">Pune Plant to Mundra</div></div>
+        <span class="pill line">deterministic solver</span></div>
+      <div class="row" style="margin-bottom:14px">
+        <label class="chk"><input type="checkbox" class="mode" value="ROAD" checked>Road</label>
+        <label class="chk"><input type="checkbox" class="mode" value="RAIL" checked>Rail</label>
+        <label class="chk"><input type="checkbox" class="mode" value="OCEAN" checked>Ocean</label>
+        <button class="btn tiny" onclick="optimise()">Optimise</button>
+      </div>
+      <div id="options" class="grid" style="gap:9px"></div>
+    </div>
+    <div class="card">
+      <h3>Network</h3>
+      <svg viewBox="0 0 360 240" width="100%" height="240" id="netSvg"></svg>
+      <div id="rerouteBox"></div>
+      <div class="row" style="margin-top:6px"><button class="btn ghost tiny" onclick="flagRailClosure()">Record rail closure</button></div>
+    </div>
+  </div>
+
+  <div class="grid cols-2" style="margin-top:18px">
+    <div class="card">
+      <div class="row space" style="margin-bottom:6px"><div><h3>Drayage VRP, time windows</h3>
+        <div class="big" style="margin-top:2px" id="vrpSolver">OR-Tools primary solver</div></div>
+        <button class="btn tiny" onclick="planVrp()">Plan trips</button></div>
+      <div id="vrpOut"><div class="tiny">Press Plan trips to route the fleet from the port depot.</div></div>
+    </div>
+    <div class="card">
+      <h3>Slot and appointment booking</h3>
+      <div class="big" style="margin:2px 0">Dronagiri ICD, gate slot 09:00 to 12:00</div>
+      <div class="row space" style="margin:14px 0">
+        <div><div class="v num" style="font-size:30px;font-weight:600" id="slotFree">2</div>
+          <div class="tiny">of <span id="slotCap">2</span> slots free</div></div>
+        <button class="btn" onclick="book()">Book slot</button>
+      </div>
+      <div id="bookOut" class="tiny"></div>
+      <div class="tiny" style="margin-top:10px">Where a facility does not integrate, the platform holds the intended slot and tracks adherence.</div>
+    </div>
+  </div>
+  <div class="banner" style="margin-top:18px"><b>Need a decision explained?</b> Use the Operations Copilot to turn the selected route, capacity and disruption information into a clear recommendation. <button class="btn tiny" style="margin-left:8px" onclick="openCopilot('E10')">Ask about this plan</button></div>
+</section>
+
+<div class="foot">Ralixar EXIM Operations. Routing, VRP, ETA, congestion and operational assessments run through protected service endpoints.</div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const HR=36e5,DAY=864e5;
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+function show(v){$$('.view').forEach(e=>e.classList.remove('on'));$('#view-'+v).classList.add('on');
+  $('#tab-track').classList.toggle('on',v==='track');$('#tab-route').classList.toggle('on',v==='route');}
+
+/* ===== E12 timeline + gap fill ===== */
+const MS={BOOKING_CONFIRMED:10,EMPTY_DISPATCHED:20,GATE_IN_ORIGIN:30,LOADED_ON_VESSEL:40,VESSEL_DEPARTED:50,
+  TRANSSHIPMENT_ARRIVED:60,TRANSSHIPMENT_DEPARTED:70,VESSEL_ARRIVED:80};
+const LIFE=Object.keys(MS);
+const PH={GATE_IN_ORIGIN:'Gated in at origin',LOADED_ON_VESSEL:'Loaded on board',VESSEL_DEPARTED:'Departed origin port',
+  TRANSSHIPMENT_ARRIVED:'Arrived transshipment hub',TRANSSHIPMENT_DEPARTED:'Departed transshipment hub',VESSEL_ARRIVED:'Arrived destination port'};
+const OBS=[{m:'GATE_IN_ORIGIN',t:new Date('2026-08-06T09:00:00Z'),src:'DCSA'},
+  {m:'TRANSSHIPMENT_ARRIVED',t:new Date('2026-08-14T22:00:00Z'),src:'CARRIER_API'}];
+function gapFill(o){o=[...o].sort((a,b)=>MS[a.m]-MS[b.m]);const out=[];
+  for(let i=0;i<o.length-1;i++){const L=o[i],R=o[i+1],li=MS[L.m],ri=MS[R.m];
+    const bt=LIFE.filter(k=>MS[k]>li&&MS[k]<ri),span=R.t-L.t;
+    bt.forEach(k=>out.push({m:k,t:new Date(L.t.getTime()+span*(MS[k]-li)/(ri-li)),inf:true,c:Math.max(.2,1-.15*bt.length)}));}
+  return out;}
+function renderTimeline(){let r=OBS.map(e=>({...e,inf:false}));
+  if($('#gapToggle').checked)r=r.concat(gapFill(OBS));
+  r.sort((a,b)=>MS[a.m]-MS[b.m]||a.t-b.t);
+  $('#timeline').innerHTML=r.map(e=>`<li><span class="dot ${e.inf?'inf':''}"></span>
+    <div class="m">${PH[e.m]||e.m} ${e.inf?`<span class="pill" style="margin-left:6px">inferred ${Math.round(e.c*100)}%</span>`:''}</div>
+    <div class="when">${fmt(e.t)}, ${e.src||'reconstructed'}</div></li>`).join('');}
+
+/* ===== E12 ETA model (LightGBM quantile, remaining time) ===== */
+const REMAIN={OCEAN:{GATE_IN_ORIGIN:432,LOADED_ON_VESSEL:408,VESSEL_DEPARTED:384,TRANSSHIPMENT_ARRIVED:216},
+  AIR:{GATE_IN_ORIGIN:48,LOADED_ON_VESSEL:24,VESSEL_DEPARTED:12,TRANSSHIPMENT_ARRIVED:8},
+  RAIL:{GATE_IN_ORIGIN:72,LOADED_ON_VESSEL:66,VESSEL_DEPARTED:60,TRANSSHIPMENT_ARRIVED:30},
+  ROAD:{GATE_IN_ORIGIN:20,LOADED_ON_VESSEL:16,VESSEL_DEPARTED:14,TRANSSHIPMENT_ARRIVED:8}};
+const CARRIER=new Date('2026-08-25T12:00:00Z');
+let etaR=null;
+function runEta(){
+  const mode=$('#e_mode').value,ms=$('#e_ms').value,days=+$('#e_days').value,ev=+$('#e_evc').value;
+  const anchor=new Date('2026-08-08T00:00:00Z').getTime()+days*DAY;
+  $('#e_dv').textContent=fmt(new Date(anchor));$('#e_ev').textContent=ev;
+  const q50=(REMAIN[mode][ms]||120);
+  const q10=q50*0.62,q90=q50*1.49;
+  const eta=new Date(anchor+q50*HR),lo=new Date(anchor+q10*HR),hi=new Date(anchor+q90*HR);
+  const conf=Math.round(Math.max(20,Math.min(95, 100-(q90-q10)/q50*40 + (ev-1)*4)));
+  const varH=Math.round((eta-CARRIER)/HR),dis=Math.abs(varH)>24;
+  etaR={eta,lo,hi,conf,varH,dis};
+  $('#e_eta').textContent=fmt(eta);
+  $('#e_band').textContent=`band ${fmt(lo)} to ${fmt(hi)}`;
+  $('#e_conf').textContent=conf+'% confidence';
+  $('#e_quant').textContent=`${Math.round(q10)} / ${Math.round(q50)} / ${Math.round(q90)} h`;
+  $('#e_bandbar').style.left='12%';$('#e_bandbar').style.width='64%';
+  $('#e_carr').textContent=fmt(CARRIER);
+  $('#e_flag').innerHTML=dis?`<span class="pill line">disagreement ${varH>0?'+':''}${varH} h</span>`:`<span class="pill">agrees</span>`;
+}
+/* ===== E12 congestion model (LightGBM regression) ===== */
+const WF={0:1.00,1:1.05,2:1.10,3:1.15,4:1.10,5:0.90,6:0.85},WN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function runCong(){
+  const wd=+$('#c_wd').value,dwell=+$('#c_dwell').value,samp=+$('#c_samp').value;
+  $('#c_dv').textContent=dwell+' h';$('#c_sv').textContent=samp;
+  const pred=dwell*WF[wd];
+  const level=pred<=48?'LOW':pred<=96?'MODERATE':pred<=168?'HIGH':'SEVERE';
+  const conf=samp?Math.round(45+Math.min(samp/10,1)*45):25;
+  $('#c_dwellv').textContent=pred.toFixed(1);
+  $('#c_conf').textContent=conf+'% confidence';
+  $('#c_level').textContent=level+' congestion';
+  $('#c_level').className='pill '+(level==='LOW'?'':'solid');
+  $('#c_basis').textContent=`median dwell ${dwell} h times ${WN[wd]} load factor ${WF[wd].toFixed(2)}, ${samp} samples`;
+}
+function makeShare(){const r=etaR||{eta:CARRIER,lo:CARRIER,hi:CARRIER,dis:false};
+  const tok=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join('').slice(0,16);
+  $('#shareOut').style.display='block';$('#shareUrl').textContent='ralixar.io/t/'+tok;
+  $('#shareNarr').innerHTML=`Shipment <b>SHP-IN-2026-00841</b> (ocean import). Your cargo arrived at the transshipment hub on
+    ${fmt(OBS[1].t)}. It is moving from SGSIN to INNSA. Estimated arrival is <b>${fmt(r.eta)}</b> (between ${fmt(r.lo)} and ${fmt(r.hi)}).${r.dis?` Note, the carrier states ${fmt(CARRIER)}, our independent estimate differs.`:''}`;}
+let moving=true;
+function updateTruckState(){moving=!moving;
+  if(!moving){$('#truckState').textContent='Stopped, idle inside CFS geofence';$('#truck').setAttribute('transform','translate(300,80)');}
+  else{$('#truckState').textContent='Moving, 38 km per hour';$('#truck').setAttribute('transform','translate(150,80)');}}
+
+/* ===== E10 routing ===== */
+const NODES={P:{x:60,y:200,l:'Pune Plant'},Q:{x:150,y:66,l:'JNPT Port'},I:{x:150,y:140,l:'Dronagiri ICD'},D:{x:315,y:110,l:'Mundra'}};
+const LEGS=[{id:'l1',a:'P',b:'Q',mode:'ROAD',cost:8000,hrs:4,rel:.90},{id:'l2',a:'P',b:'I',mode:'RAIL',cost:5000,hrs:10,rel:.85},
+  {id:'l3',a:'I',b:'D',mode:'OCEAN',cost:30000,hrs:60,rel:.80},{id:'l4',a:'Q',b:'D',mode:'OCEAN',cost:35000,hrs:48,rel:.92}];
+let cut=new Set(),chosen=null,options=[];
+function dij(legs,o,d,w){const adj={};legs.forEach(l=>(adj[l.a]=adj[l.a]||[]).push(l));
+  const dist={[o]:0},prev={},pq=[[0,o]],seen=new Set();
+  while(pq.length){pq.sort((a,b)=>a[0]-b[0]);const[dd,n]=pq.shift();if(seen.has(n))continue;seen.add(n);if(n===d)break;
+    (adj[n]||[]).forEach(l=>{const nd=dd+w(l);if(nd<(dist[l.b]??1e18)){dist[l.b]=nd;prev[l.b]=[n,l];pq.push([nd,l.b])}});}
+  if(!(d in dist))return null;const p=[];let c=d;while(c!==o){const[x,l]=prev[c];p.unshift(l);c=x;}return p;}
+function sm(p){return{path:p,cost:p.reduce((s,l)=>s+l.cost,0),hrs:p.reduce((s,l)=>s+l.hrs,0),rel:p.reduce((s,l)=>s*l.rel,1)};}
+function optimise(){const modes=new Set($$('.mode:checked').map(c=>c.value));
+  const legs=LEGS.filter(l=>modes.has(l.mode)&&!cut.has(l.id));
+  const cs=legs.map(x=>x.cost),hs=legs.map(x=>x.hrs);
+  const objs={CHEAPEST:l=>l.cost,FASTEST:l=>l.hrs,RELIABLE:l=>-Math.log(l.rel),
+    BALANCED:l=>((l.cost-Math.min(...cs))/((Math.max(...cs)-Math.min(...cs))||1)+(l.hrs-Math.min(...hs))/((Math.max(...hs)-Math.min(...hs))||1)+(1-l.rel))/3};
+  const seen={};options=[];
+  for(const[k,w]of Object.entries(objs)){const p=dij(legs,'P','D',w);if(!p)continue;const s=p.map(l=>l.id).join('>');if(seen[s])continue;seen[s]=1;options.push({label:k,...sm(p)});}
+  chosen=options[0]||null;renderOptions();drawNet();}
+function renderOptions(){if(!options.length){$('#options').innerHTML='<div class="banner">No route on the selected modes.</div>';return;}
+  $('#options').innerHTML=options.map((o,i)=>`<div class="opt ${o===chosen?'sel':''}" onclick="pick(${i})">
+    <div class="t">${o.label[0]+o.label.slice(1).toLowerCase()}<span class="pill">${o.path.map(l=>l.mode).join(' + ')}</span></div>
+    <div class="n"><span>Rs <b>${o.cost.toLocaleString('en-IN')}</b></span><span><b>${o.hrs}</b> h</span><span>reliability <b>${(o.rel*100).toFixed(0)}%</b></span></div></div>`).join('');}
+function pick(i){chosen=options[i];renderOptions();drawNet();}
+function drawNet(){const P=NODES;
+  const line=l=>{const A=P[l.a],B=P[l.b],on=chosen&&chosen.path.some(x=>x.id===l.id),c=cut.has(l.id);
+    return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="leg ${on?'on':''} ${c?'cut':''}"/>`;};
+  const dot=n=>`<circle cx="${n.x}" cy="${n.y}" r="6" class="node"/><text x="${n.x}" y="${n.y-11}" text-anchor="middle" class="lbl">${n.l}</text>`;
+  $('#netSvg').innerHTML=LEGS.map(line).join('')+Object.values(P).map(dot).join('');}
+function flagRailClosure(){cut=new Set(['l2']);const prev=chosen;optimise();
+  const alt=options.find(o=>o.label==='CHEAPEST')||options[0];
+  const dC=alt.cost-(prev?prev.cost:alt.cost),dH=alt.hrs-(prev?prev.hrs:alt.hrs);
+  $('#rerouteBox').innerHTML=`<div class="banner" style="margin-top:12px"><b>Reroute proposal, closure</b><br>
+    Rail leg P to I closed. Proposed ${alt.path.map(l=>l.mode).join(' + ')},
+    ${dC>=0?`costs Rs ${Math.abs(dC).toLocaleString('en-IN')} more`:`saves Rs ${Math.abs(dC).toLocaleString('en-IN')}`},
+    ${dH<=0?`saves ${Math.abs(dH)} h`:`adds ${dH} h`}.
+    <div class="tiny" style="margin-top:6px">Reliability now ${(alt.rel*100).toFixed(0)}%. Human approval required, no autonomous execution.</div>
+    <div class="row" style="margin-top:10px"><button class="btn tiny" onclick="decide(true)">Approve reroute</button>
+      <button class="btn ghost tiny" onclick="decide(false)">Reject</button></div></div>`;}
+function decide(ok){if(ok){$('#rerouteBox').innerHTML=`<div class="banner" style="margin-top:12px">Reroute <b>approved</b> and recorded on the plan. Chosen ${chosen.path.map(l=>l.mode).join(' + ')}.</div>`;}
+  else{const why=prompt('Rejection reason, kept as feedback for the policy','Cost increase not justified')||'not given';cut=new Set();optimise();
+    $('#rerouteBox').innerHTML=`<div class="banner" style="margin-top:12px">Reroute <b>rejected</b>, "${why}". Original plan retained.</div>`;}}
+
+/* VRP nearest neighbour with time windows */
+const DEPOT={lat:18.95,lon:72.95},VEH={cap:10,maxH:10};
+const STOPS=[{id:'Pune Plant',lat:18.52,lon:73.86,demand:4,twEnd:600,svc:20},
+  {id:'Dronagiri ICD',lat:18.92,lon:72.96,demand:3,twEnd:400,svc:15},{id:'Panvel DC',lat:18.99,lon:73.11,demand:2,twEnd:500,svc:15}];
+const hav=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lon-a.lon);
+  return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2));};
+const tmin=(a,b)=>hav(a,b)/40*60;
+function planVrp(){let un=STOPS.map((_,i)=>i),load=0,t=0,cur=DEPOT,order=[],km=0;
+  while(true){let best=null,bt=1e18;for(const i of un){const s=STOPS[i];if(load+s.demand>VEH.cap)continue;
+    const arr=t+tmin(cur,s);if(arr>s.twEnd)continue;if(arr+s.svc+tmin(s,DEPOT)>VEH.maxH*60)continue;if(arr<bt){bt=arr;best=i;}}
+    if(best==null)break;const s=STOPS[best];km+=hav(cur,s);t=Math.max(t+tmin(cur,s),0)+s.svc;load+=s.demand;cur=s;order.push({i:best,eta:bt});un=un.filter(x=>x!==best);}
+  km+=hav(cur,DEPOT);const base=new Date('2026-09-01T08:00:00Z');
+  $('#vrpOut').innerHTML=`<div class="tiny" style="margin-bottom:8px">Vehicle TRK1, capacity ${VEH.cap}, driver DRV1, ${km.toFixed(0)} km, ${(t/60).toFixed(1)} h</div>
+    <table><thead><tr><th>Seq</th><th>Stop</th><th>Load</th><th>ETA</th></tr></thead><tbody>
+    ${order.map((o,k)=>`<tr><td>${k+1}</td><td>${STOPS[o.i].id}</td><td class="num">${STOPS[o.i].demand}</td><td class="num">${new Date(base.getTime()+o.eta*60000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')}
+    </tbody></table>${un.length?`<div class="tiny" style="margin-top:6px">Unassigned ${un.map(i=>STOPS[i].id).join(', ')}</div>`:''}`;}
+let free=2;
+function book(){if(free>0){free--;$('#slotFree').textContent=free;$('#bookOut').innerHTML='<span class="pill solid">Booked</span> gate slot confirmed, coordinated with the trip plan.';}
+  else{$('#bookOut').innerHTML='<span class="pill line">Held</span> at capacity, intended slot held, adherence tracked manually.';}}
+
+/* init (JavaScript engine, always works offline) */
+renderTimeline();runEta();runCong();optimise();
+
+/* ============================================================
+   LIVE MODE: if demo_server.py is running, call the REAL
+   LightGBM models and OR-Tools solver. Falls back to the JS
+   above when opened as a plain file.
+   ============================================================ */
+const SEQMAP={GATE_IN_ORIGIN:30,LOADED_ON_VESSEL:40,VESSEL_DEPARTED:50,TRANSSHIPMENT_ARRIVED:60};
+let lastEta=null;
+async function api(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(data.error||`Request failed (${r.status})`); return data;
+}
+let activeCopilotModule='E12';
+function quickAsk(question){$('#copilotQuestion').value=question;$('#copilotQuestion').focus();}
+function openCopilot(module){
+  activeCopilotModule=module; show('track');
+  const card=$('#copilotOut').closest('.card');
+  card.scrollIntoView({behavior:'smooth',block:'center'});
+  $('#copilotStatus').textContent=module==='E10'?'Route plan context ready':'Shipment context ready';
+  if(module==='E10') quickAsk('What should the operations team do with this route plan?');
+}
+function copilotContext(){
+  const module=activeCopilotModule;
+  if(module==='E10'){
+    const route=chosen?`${chosen.label}: ${chosen.path.map(l=>l.mode).join(' + ')}, INR ${chosen.cost}, ${chosen.hrs} hours, reliability ${(chosen.rel*100).toFixed(0)}%`:'No feasible route selected.';
+    return {module,context:`Route planning status. Origin: Pune Plant. Destination: Mundra. Selected route: ${route}. Rail closure recorded: ${cut.has('l2')?'yes':'no'}. Fleet: TRK1 capacity 10; appointment capacity currently ${free} slots free. Human approval is required before a reroute is committed.`};
+  }
+  const eta=lastEta||etaR;
+  const etaText=eta?(eta.etaFmt||fmt(eta.eta)):'ETA pending';
+  const band=lastEta?(lastEta.bandFmt||''):(eta?`${fmt(eta.lo)} to ${fmt(eta.hi)}`:'');
+  return {module,context:`Shipment SHP-IN-2026-00841, ocean import, SGSIN to INNSA. Last observed event: transshipment arrived on ${fmt(OBS[1].t)} from CARRIER_API. ETA: ${etaText}; confidence band: ${band}. Carrier comparison: ${eta&&((eta.disagree||eta.dis)?'independent estimate differs from carrier date':'aligned')}. Vehicle state: ${$('#truckState').textContent}. Port congestion forecast: ${$('#c_dwellv').textContent} hours, ${$('#c_level').textContent}.`};
+}
+async function askCopilot(){
+  const output=$('#copilotOut'),status=$('#copilotStatus'),data=copilotContext();
+  output.style.display='block';output.textContent='Preparing operational brief…';status.textContent='Analysing current context';
+  try{
+    const d=await api('/api/operations',{module:data.module,context:data.context,question:$('#copilotQuestion').value.trim()||'What should the operations team do next?'});
+    output.textContent=d.answer;status.textContent=`${d.model} · ${d.usage?.total_tokens||'—'} tokens`;
+  }catch(e){output.textContent=`The operations copilot could not complete this request. ${e.message}`;status.textContent='Connection needs attention';}
+}
+function badge(txt){
+  let b=document.getElementById('livebadge');
+  if(!b){b=document.createElement('span');b.id='livebadge';b.className='pill solid';
+    b.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;box-shadow:var(--shadow)';document.body.appendChild(b);}
+  b.textContent=txt;
+}
+(async function(){
+  try{ const h=await (await fetch('/api/health')).json(); if(!h.ok) return; }
+  catch(e){ return; } // no server -> stay on JS engine
+  badge('Live models connected · LightGBM + OR-Tools');
+
+  window.runEta=async function(){
+    const mode=$('#e_mode').value,ms=$('#e_ms').value,days=+$('#e_days').value,ev=+$('#e_evc').value;
+    $('#e_dv').textContent=fmt(new Date(new Date('2026-08-08T00:00:00Z').getTime()+days*DAY));$('#e_ev').textContent=ev;
+    try{
+      const d=await api('/api/eta',{mode,seq:SEQMAP[ms],events:ev,anchorDays:days});
+      lastEta=d;
+      $('#e_eta').textContent=d.etaFmt; $('#e_band').textContent=d.bandFmt;
+      $('#e_conf').textContent=d.confText; $('#e_quant').textContent=d.quantText;
+      $('#e_bandbar').style.left='12%';$('#e_bandbar').style.width='64%'; $('#e_carr').textContent=d.carrFmt;
+      $('#e_flag').innerHTML=d.disagree?`<span class="pill line">disagreement ${d.varH>0?'+':''}${d.varH} h</span>`:`<span class="pill">agrees</span>`;
+    }catch(e){}
+  };
+  window.runCong=async function(){
+    const wd=+$('#c_wd').value,dwell=+$('#c_dwell').value,samp=+$('#c_samp').value;
+    $('#c_dv').textContent=dwell+' h';$('#c_sv').textContent=samp;
+    try{
+      const d=await api('/api/congestion',{weekday:wd,median:dwell,samples:samp});
+      $('#c_dwellv').textContent=d.dwellv; $('#c_conf').textContent=d.confText;
+      $('#c_level').textContent=d.level+' congestion'; $('#c_level').className='pill '+(d.level==='LOW'?'':'solid');
+      $('#c_basis').textContent=d.basis;
+    }catch(e){}
+  };
+  window.makeShare=function(){
+    const tok=[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36)).join('').slice(0,16);
+    $('#shareOut').style.display='block';$('#shareUrl').textContent='ralixar.io/t/'+tok;
+    const e=lastEta||{narr_eta:'soon',narr_lo:'',narr_hi:'',disagree:false,carrFmt:''};
+    $('#shareNarr').innerHTML=`Shipment <b>SHP-IN-2026-00841</b> (ocean import). Your cargo arrived at the transshipment hub on
+      ${fmt(OBS[1].t)}. It is moving from SGSIN to INNSA. Estimated arrival is <b>${e.narr_eta}</b> (between ${e.narr_lo} and ${e.narr_hi}).${e.disagree?` Note, the carrier states ${e.carrFmt}, our independent estimate differs.`:''}`;
+  };
+  async function serverRoute(){
+    const modes=$$('.mode:checked').map(c=>c.value);
+    const d=await api('/api/route',{modes,cut:[...cut]});
+    options=d.options; chosen=options[0]||null; renderOptions(); drawNet(); return d;
+  }
+  window.optimise=async function(){ try{ await serverRoute(); }catch(e){} };
+  window.disrupt=async function(){
+    cut=new Set(['l2']); const prev=chosen;
+    try{ await serverRoute(); }catch(e){ return; }
+    const alt=options.find(o=>o.label==='CHEAPEST')||options[0];
+    const dC=alt.cost-(prev?prev.cost:alt.cost),dH=alt.hrs-(prev?prev.hrs:alt.hrs);
+    $('#rerouteBox').innerHTML=`<div class="banner" style="margin-top:12px"><b>Reroute proposal, closure</b><br>
+      Rail leg P to I closed. Proposed ${alt.path.map(l=>l.mode).join(' + ')},
+      ${dC>=0?`costs Rs ${Math.abs(dC).toLocaleString('en-IN')} more`:`saves Rs ${Math.abs(dC).toLocaleString('en-IN')}`},
+      ${dH<=0?`saves ${Math.abs(dH)} h`:`adds ${dH} h`}.
+      <div class="tiny" style="margin-top:6px">Reliability now ${(alt.rel*100).toFixed(0)}%. Human approval required, no autonomous execution.</div>
+      <div class="row" style="margin-top:10px"><button class="btn tiny" onclick="decide(true)">Approve reroute</button>
+        <button class="btn ghost tiny" onclick="decide(false)">Reject</button></div></div>`;
+  };
+  window.decide=function(ok){
+    if(ok){$('#rerouteBox').innerHTML=`<div class="banner" style="margin-top:12px">Reroute <b>approved</b> and recorded on the plan. Chosen ${chosen.path.map(l=>l.mode).join(' + ')}.</div>`;}
+    else{const why=prompt('Rejection reason, kept as feedback for the policy','Cost increase not justified')||'not given';cut=new Set();serverRoute();
+      $('#rerouteBox').innerHTML=`<div class="banner" style="margin-top:12px">Reroute <b>rejected</b>, "${why}". Original plan retained.</div>`;}
+  };
+  window.planVrp=async function(){
+    try{
+      const d=await api('/api/vrp',{});
+      $('#vrpSolver').textContent=d.solver+' (live)';
+      $('#vrpOut').innerHTML=`<div class="tiny" style="margin-bottom:8px">Vehicle TRK1, capacity 10, driver DRV1, ${d.meta.km} km, ${d.meta.h} h, solver ${d.solver}</div>
+        <table><thead><tr><th>Seq</th><th>Stop</th><th>Load</th><th>ETA</th></tr></thead><tbody>
+        ${d.rows.map(r=>`<tr><td>${r.seq}</td><td>${r.stop}</td><td class="num">${r.load}</td><td class="num">${r.eta}</td></tr>`).join('')}
+        </tbody></table>${d.unassigned.length?`<div class="tiny" style="margin-top:6px">Unassigned ${d.unassigned.join(', ')}</div>`:''}`;
+    }catch(e){}
+  };
+  // re-run on the live models now that we are connected
+  runEta(); runCong(); optimise();
+})();
+</script>
+</body>
+</html>

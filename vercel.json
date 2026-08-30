@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/demo/ralixar_demo.html" }
+  ]
+}

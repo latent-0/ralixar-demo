@@ -1,0 +1,33 @@
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+
+pydantic==2.11.7
+pydantic-settings==2.10.1
+email-validator==2.2.0
+
+sqlalchemy==2.0.42
+psycopg[binary]==3.2.9
+alembic==1.16.4
+
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4
+
+python-multipart==0.0.20
+
+temporalio==1.17.0
+
+httpx==0.28.1
+
+python-dotenv==1.1.1
+
+loguru==0.7.3
+
+pytest==8.4.1
+pytest-asyncio==1.1.0
+
+aiokafka==0.11.0
+reportlab>=5.0.0
+
+# E10 Routing & Transportation Planning - VRP solver (A-29).
+# Primary VRP solver; a deterministic pure-Python heuristic is the fallback.
+ortools==9.11.4210

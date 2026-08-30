@@ -1,0 +1,60 @@
+/* Python */
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+/* Virtual Environment */
+
+.venv/
+venv/
+env/
+
+/* Environment Variables */
+
+.env
+.env.*
+
+/* IDE */
+
+.vscode/
+.idea/
+
+/* Testing & Coverage */
+
+.pytest_cache/
+.coverage
+htmlcov/
+
+/* Static Analysis */
+
+.mypy_cache/
+.ruff_cache/
+
+/* Logs */
+
+*.log
+logs/
+
+/* Build & Distribution */
+
+build/
+dist/
+*.egg-info/
+
+/* Database (Development Only) */
+*.sqlite3
+
+/* OS Files */
+.DS_Store
+Thumbs.db
+
+/* Temporary Files */
+
+*.tmp
+*.bak
+*.swp
+
+/* Local File Storage */
+storage/
+storage/*

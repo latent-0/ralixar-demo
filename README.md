@@ -1,0 +1,87 @@
+# Enterprise EXIM Backend
+
+## Python Version
+
+Python 3.12
+
+---
+
+## Technology Stack
+
+- FastAPI
+- PostgreSQL
+- SQLAlchemy
+- Alembic
+- Temporal
+- Pydantic
+- JWT Authentication
+- Loguru
+- Pytest
+- Groq Operations Copilot (server-side, optional)
+
+## Vercel deployment
+
+The interactive product is served at `/`, with the AI endpoint at
+`/api/operations`. In Vercel project environment variables, add
+`GROQ_API_KEY` and optionally set `GROQ_MODEL=llama-3.1-8b-instant`.
+The browser never receives this key. For local work, add the same variable to
+your ignored `.env` file. Rotate any API key that has been pasted into a chat
+or committed to a file.
+
+---
+
+## Installation
+
+### Clone Repository
+
+```bash
+git clone <repository-url>
+```
+
+### Create Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+### Activate Virtual Environment
+
+Windows
+
+```bash
+.venv\Scripts\activate
+```
+
+Linux / Mac
+
+```bash
+source .venv/bin/activate
+```
+
+### Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run Application
+
+```bash
+uvicorn app.main:app --reload
+```
+
+---
+
+## Swagger
+
+```
+http://127.0.0.1:8000/docs
+```
+
+---
+
+## ReDoc
+
+```
+http://127.0.0.1:8000/redoc
+```
