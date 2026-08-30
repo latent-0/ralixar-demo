@@ -1,5 +1,9 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/", "destination": "/demo/ralixar_demo.html" }
-  ]
+  ],
+  "functions": {
+    "api/operations.js": { "maxDuration": 30 }
+  }
 }

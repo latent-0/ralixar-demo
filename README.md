@@ -22,7 +22,9 @@ Python 3.12
 ## Vercel deployment
 
 The interactive product is served at `/`, with the AI endpoint at
-`/api/operations`. In Vercel project environment variables, add
+`/api/operations`. The Vercel endpoint is a dependency-free Node function; the
+local Python development server continues to expose the same endpoint. In
+Vercel project environment variables, add
 `GROQ_API_KEY` and optionally set `GROQ_MODEL=llama-3.1-8b-instant`.
 The browser never receives this key. For local work, add the same variable to
 your ignored `.env` file. Rotate any API key that has been pasted into a chat
