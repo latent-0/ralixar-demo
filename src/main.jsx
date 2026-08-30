@@ -7,6 +7,64 @@ const routes = [
   { name: 'Lowest cost', mode: 'Rail + Ocean', cost: 35000, hours: 70, reliability: 80 },
 ]
 
+function renderMarkdownBrief(markdown) {
+  const escapeHtml = (value) => value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+
+  const withEmphasis = escapeHtml(markdown)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+
+  const lines = withEmphasis.split('\n')
+  const output = []
+  let listType = null
+  let listItems = []
+
+  const flushList = () => {
+    if (!listItems.length) return
+    output.push(listType === 'ol' ? `<ol>${listItems.join('')}</ol>` : `<ul>${listItems.join('')}</ul>`)
+    listType = null
+    listItems = []
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+
+    if (!line) {
+      flushList()
+      continue
+    }
+
+    if (/^-\s+/.test(line)) {
+      const item = line.replace(/^-\s+/, '')
+      if (listType !== 'ul') {
+        flushList()
+        listType = 'ul'
+      }
+      listItems.push(`<li>${item}</li>`)
+      continue
+    }
+
+    if (/^\d+\.\s+/.test(line)) {
+      const item = line.replace(/^\d+\.\s+/, '')
+      if (listType !== 'ol') {
+        flushList()
+        listType = 'ol'
+      }
+      listItems.push(`<li>${item}</li>`)
+      continue
+    }
+
+    flushList()
+    output.push(`<p>${line}</p>`)
+  }
+
+  flushList()
+  return output.join('')
+}
+
 function App() {
   const [tab, setTab] = React.useState('E12')
   const [dwell, setDwell] = React.useState(60)
@@ -144,7 +202,7 @@ function App() {
           <button onClick={ask} disabled={loading}>{loading ? 'Preparing brief…' : 'Get operations brief'}</button>
         </div>
 
-        {brief && <pre>{brief}</pre>}
+        {brief && <div className="markdown" dangerouslySetInnerHTML={{ __html: renderMarkdownBrief(brief) }} />}
         {error && <p className="error">{error}</p>}
       </section>
     </main>
